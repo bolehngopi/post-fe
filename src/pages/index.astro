@@ -1,17 +1,25 @@
 ---
+import Layout from "../layouts/Layout.astro";
+import { api } from "../utils/api";
+import { decrypt } from "../utils/crypto";
 
+const response = await api.get("/posts");
+const data = response.data;
+const posts: Post[] = decrypt(data.payload);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Home Page">
+  {
+    posts.map((post) => (
+      <article style="border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 5px;">
+        <h2>{post.title}</h2>
+        <p>
+          <small>
+            By {post.author ?? 'Guest'} on {new Date(post.created_at).toLocaleDateString()}
+          </small>
+        </p>
+        <p>{post.content}</p>
+      </article>
+    ))
+  }
+</Layout>
