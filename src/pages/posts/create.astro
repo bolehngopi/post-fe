@@ -1,0 +1,58 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldSet,
+  FieldLegend,
+} from "@/components/ui/field";
+import { actions } from "astro:actions";
+
+const result = Astro.getActionResult(actions.createPost);
+
+if (result.data) {
+  return Astro.redirect("/");
+}
+---
+
+<Layout title="Create New Posts">
+  {
+    result?.error && (
+      <p class="error">Unable to sign up. Please try again later.</p>
+    )
+  }
+
+  <div class="my-8">
+    <form method="post" action={actions.createPost}>
+      <FieldGroup>
+        <FieldSet>
+          <FieldLegend>Create New Post</FieldLegend>
+          <FieldDescription
+            >Fill out the form below to create a new post.</FieldDescription
+          >
+          <Field>
+            <FieldLabel for="title">Title:</FieldLabel>
+            <Input type="text" id="title" name="title" required />
+          </Field>
+
+          <Field>
+            <FieldLabel for="content">Content:</FieldLabel>
+            <Textarea id="content" name="content" required />
+          </Field>
+        </FieldSet>
+
+        <Field orientation="horizontal">
+          <Button type="submit">Submit</Button>
+          <Button variant="outline" type="button" asChild>
+            <a href="/">Cancel</a>
+          </Button>
+        </Field>
+      </FieldGroup>
+    </form>
+  </div>
+</Layout>

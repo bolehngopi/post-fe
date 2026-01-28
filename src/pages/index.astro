@@ -2,6 +2,9 @@
 import Layout from "../layouts/Layout.astro";
 import { api } from "../utils/api";
 import { decrypt } from "../utils/crypto";
+import type { Post } from "../types";
+import { PostCard } from "@/components/PostCard";
+import { Button } from "@/components/ui/button";
 
 const response = await api.get("/posts");
 const data = response.data;
@@ -9,17 +12,22 @@ const posts: Post[] = decrypt(data.payload);
 ---
 
 <Layout title="Home Page">
-  {
-    posts.map((post) => (
-      <article style="border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 5px;">
-        <h2>{post.title}</h2>
-        <p>
-          <small>
-            By {post.author ?? 'Guest'} on {new Date(post.created_at).toLocaleDateString()}
-          </small>
-        </p>
-        <p>{post.content}</p>
-      </article>
-    ))
-  }
+  <div class="my-8">
+    <Button class="my-4" asChild>
+      <a href="/posts/create">Create New Post</a>
+    </Button>
+
+    <div class="flex flex-col gap-4 my-8">
+      {
+        posts.map((post) => (
+          <PostCard
+            title={post.title}
+            description={`By ${post.author ?? "Guest"} on ${new Date(post.created_at).toLocaleDateString()}`}
+            content={post.content}
+            className="shadow-md"
+          />
+        ))
+      }
+    </div>
+  </div>
 </Layout>
